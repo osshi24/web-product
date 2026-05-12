@@ -20,10 +20,10 @@ description: "Task list template for feature implementation"
 
 ## Path Conventions
 
-- **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
-- **Mobile**: `api/src/`, `ios/src/` or `android/src/`
-- Paths shown below assume single project - adjust based on plan.md structure
+- **Frontend**: `frontend/app/`, `frontend/components/`, `frontend/lib/`
+- **Backend**: `backend/src/products/`, `backend/src/reviews/`, `backend/src/pipeline/`
+- **LLM Service**: `llm-service/routers/`, `llm-service/services/`, `llm-service/models/`
+- Paths follow the three-service structure from `description/agent-spec.md`
 
 <!-- 
   ============================================================================

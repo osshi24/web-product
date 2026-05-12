@@ -17,21 +17,27 @@
   the iteration process.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: TypeScript (Next.js 14, NestJS 10) + Python 3.11 (FastAPI 0.110+)
+**Primary Dependencies**: Mongoose, Motor, OpenAI SDK, Playwright, Recharts, Tailwind CSS 3
+**Storage**: MongoDB 7 (shared across backend + llm-service)
+**Testing**: MOCK_CRAWLER=true integration path required; unit tests optional for MVP
+**Target Platform**: Web (Docker Compose local → cloud deploy)
+**Project Type**: Web application (frontend + backend + llm-service)
+**Performance Goals**: Page load < 2s (cached data); pipeline < 10 min end-to-end
+**Constraints**: Crawler rate limit 1 req/1.5s; pipeline MUST be async (non-blocking HTTP)
+**Scale/Scope**: MVP — single-user, single-region; Vietnamese market
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+| Gate | Principle | Pass Condition |
+| --- | --- | --- |
+| Design System | I. Dark Design System | UI uses canvas/surface tokens from `tailwind.config.ts`; no light mode; no second accent color |
+| Service Boundary | II. Three-Service Architecture | Feature stays within frontend/backend/llm-service; no new service without amendment |
+| API Envelope | III. API Contract Consistency | All NestJS responses wrapped in `{ data, meta }` or `{ error, message, statusCode }` |
+| Pipeline Non-blocking | IV. Async Pipeline Integrity | No synchronous crawl/LLM wait; `MOCK_CRAWLER=true` path exists |
+| Vietnamese UX | V. Vietnamese-First UX | All user-visible strings in Vietnamese |
 
 ## Project Structure
 
