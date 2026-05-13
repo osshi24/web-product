@@ -10,7 +10,8 @@ export default async function HomePage() {
   try {
     const res = await searchProducts({ sort: 'score_desc', limit: 6 });
     featuredProducts = res.data;
-  } catch {
+  } catch (error) {
+    console.error('[HomePage] Error fetching products:', error);
     // Show page without products on error
   }
 

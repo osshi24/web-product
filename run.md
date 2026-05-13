@@ -12,3 +12,24 @@ cd backend && cp .env.example .env && npm run start:dev
 
 # frontend
 cd frontend && cp .env.example .env.local && npm run dev
+
+---
+
+# Seed Database
+
+Chạy từ thư mục gốc của dự án:
+
+```bash
+# Cài đặt mongodb package (nếu chưa có)
+npm install mongodb
+
+# Chạy seed script
+node seed.js
+```
+
+Script sẽ tạo:
+- 5 sản phẩm mỹ phẩm (2 sản phẩm có hoàn thiện dữ liệu, 3 sản phẩm pending/processing)
+- ~500 đánh giá từ các nguồn (Shopee, Tiki, Lazada, Forum)
+- Dữ liệu scores, sentiment ratios, keywords tự động
+
+Để reset dữ liệu: Chạy `node seed.js` lại
