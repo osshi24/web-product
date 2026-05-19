@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 
 
@@ -14,6 +14,18 @@ class AnalyzeRequest(BaseModel):
     product_name: str
     brand: Optional[str] = None
     claimed_benefits: list[str]
+
+
+class SearchPipelineRequest(BaseModel):
+    product_name: str
+    brand: Optional[str] = None
+    top_n: int = 5
+    claimed_benefits: list[str] = Field(default_factory=list)
+
+
+class LinkPipelineRequest(BaseModel):
+    product_url: str
+    claimed_benefits: list[str] = Field(default_factory=list)
 
 
 class AnalyzeResponse(BaseModel):
@@ -34,5 +46,5 @@ class ReviewDoc(BaseModel):
     content: str
     source: str
     sentiment: Optional[str] = None
-    keywords: list[str] = []
-    relevant_benefits: list[str] = []
+    keywords: list[str] = Field(default_factory=list)
+    relevant_benefits: list[str] = Field(default_factory=list)

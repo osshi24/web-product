@@ -33,9 +33,15 @@ async def _create_indexes() -> None:
     await db.products.create_index([("brand", 1)])
     await db.products.create_index([("status", 1)])
     await db.products.create_index([("overallScore", -1)])
+    await db.products.create_index(
+        [("shop_id", 1), ("item_id", 1)], unique=True, sparse=True
+    )
     await db.reviews.create_index([("product_id", 1)])
     await db.reviews.create_index([("product_id", 1), ("sentiment", 1)])
     await db.reviews.create_index([("product_id", 1), ("source", 1)])
     await db.reviews.create_index(
         [("product_id", 1), ("content_hash", 1)], unique=True
+    )
+    await db.reviews.create_index(
+        [("product_id", 1), ("rating_id", 1)], unique=True, sparse=True
     )
