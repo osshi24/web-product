@@ -13,6 +13,7 @@ const mongoose_1 = require("@nestjs/mongoose");
 const products_module_1 = require("./products/products.module");
 const reviews_module_1 = require("./reviews/reviews.module");
 const pipeline_module_1 = require("./pipeline/pipeline.module");
+const demo_module_1 = require("./demo/demo.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -24,6 +25,7 @@ exports.AppModule = AppModule = __decorate([
             products_module_1.ProductsModule,
             reviews_module_1.ReviewsModule,
             pipeline_module_1.PipelineModule,
+            demo_module_1.DemoModule,
         ],
     })
 ], AppModule);

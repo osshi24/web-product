@@ -48,3 +48,31 @@ class ReviewDoc(BaseModel):
     sentiment: Optional[str] = None
     keywords: list[str] = Field(default_factory=list)
     relevant_benefits: list[str] = Field(default_factory=list)
+
+
+class FeatureScore(BaseModel):
+    feature: str
+    sentiment: str
+    score: float
+    evidence: Optional[str] = None
+
+
+class DemoCommentResult(BaseModel):
+    index: int
+    comment: str
+    relevant: bool
+    sentiment: str
+    comment_type: str
+    scores: list[FeatureScore] = Field(default_factory=list)
+
+
+class DemoClassifyRequest(BaseModel):
+    comments: list[str]
+    product_name: Optional[str] = None
+    claimed_benefits: list[str] = Field(default_factory=list)
+
+
+class DemoClassifyResponse(BaseModel):
+    results: list[DemoCommentResult]
+    model: str
+    processing_time: float

@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from db import mongo as db
 from routers.analyze import router as analyze_router
+from routers.demo import router as demo_router
 
 
 @asynccontextmanager
@@ -31,6 +32,7 @@ app.add_middleware(
 )
 
 app.include_router(analyze_router)
+app.include_router(demo_router)
 
 
 @app.get("/")

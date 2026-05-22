@@ -1,0 +1,477 @@
+{
+  "info": {
+    "name": "Cosmetic Review Platform",
+    "_postman_id": "cosmetic-review-platform-v1",
+    "description": "API collection cho Cosmetic Review Platform.\n\n**Backend (NestJS):** http://localhost:4000\n**LLM Service (FastAPI):** http://localhost:8000\n\nTất cả response từ Backend đều wrap trong envelope:\n```json\n{ \"data\": {...}, \"meta\": null }\n```",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "backend_url",
+      "value": "http://localhost:4000",
+      "type": "string"
+    },
+    {
+      "key": "llm_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "product_id",
+      "value": "",
+      "type": "string",
+      "description": "Set sau khi tạo sản phẩm"
+    }
+  ],
+  "item": [
+    {
+      "name": "Backend (NestJS :4000)",
+      "item": [
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "GET /api/products — Danh sách sản phẩm",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{backend_url}}/api/products",
+                  "host": ["{{backend_url}}"],
+                  "path": ["api", "products"],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "cetaphil",
+                      "description": "Tìm kiếm theo tên",
+                      "disabled": true
+                    },
+                    {
+                      "key": "brand",
+                      "value": "Cetaphil",
+                      "description": "Lọc theo brand",
+                      "disabled": true
+                    },
+                    {
+                      "key": "category",
+                      "value": "kem dưỡng",
+                      "description": "Lọc theo category",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "score_desc",
+                      "description": "score_desc | created_desc | reviews_desc",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "12",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Lấy danh sách sản phẩm với filter và phân trang.\n\nResponse envelope: `{ data: Product[], meta: { total, page, limit } }`"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "status": "OK",
+                  "code": 200,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"data\": [\n    {\n      \"_id\": \"665a1b2c3d4e5f6a7b8c9d0e\",\n      \"name\": \"Kem dưỡng ẩm Cetaphil Moisturising Cream\",\n      \"brand\": \"Cetaphil\",\n      \"category\": \"kem dưỡng\",\n      \"claimedBenefits\": [\"dưỡng ẩm\", \"làm mềm da\"],\n      \"overallScore\": 7.8,\n      \"totalReviews\": 120,\n      \"status\": \"done\"\n    }\n  ],\n  \"meta\": { \"total\": 1, \"page\": 1, \"limit\": 12 }\n}"
+                }
+              ]
+            },
+            {
+              "name": "GET /api/products/:id — Chi tiết sản phẩm",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{backend_url}}/api/products/{{product_id}}",
+                  "host": ["{{backend_url}}"],
+                  "path": ["api", "products", "{{product_id}}"]
+                },
+                "description": "Lấy chi tiết 1 sản phẩm kèm điểm tổng hợp, sentiment ratio, criteria scores."
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "status": "OK",
+                  "code": 200,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"data\": {\n    \"_id\": \"665a1b2c3d4e5f6a7b8c9d0e\",\n    \"name\": \"Kem dưỡng ẩm Cetaphil Moisturising Cream\",\n    \"brand\": \"Cetaphil\",\n    \"category\": \"kem dưỡng\",\n    \"claimedBenefits\": [\"dưỡng ẩm\", \"sáng da\", \"làm mềm da\"],\n    \"overallScore\": 7.8,\n    \"sentimentRatio\": { \"positive\": 0.75, \"negative\": 0.1, \"neutral\": 0.15 },\n    \"criteriaScores\": [\n      { \"name\": \"dưỡng ẩm\", \"score\": 8.2, \"positive_count\": 45, \"negative_count\": 3 }\n    ],\n    \"totalReviews\": 120,\n    \"status\": \"done\"\n  },\n  \"meta\": null\n}"
+                },
+                {
+                  "name": "404 Not Found",
+                  "status": "Not Found",
+                  "code": 404,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"error\": \"NOT_FOUND\",\n  \"message\": \"Không tìm thấy sản phẩm\",\n  \"statusCode\": 404\n}"
+                }
+              ]
+            },
+            {
+              "name": "GET /api/products/:id/status — Trạng thái pipeline",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{backend_url}}/api/products/{{product_id}}/status",
+                  "host": ["{{backend_url}}"],
+                  "path": ["api", "products", "{{product_id}}", "status"]
+                },
+                "description": "Polling trạng thái pipeline phân tích. Frontend gọi mỗi 3s cho đến khi `status` = `done` hoặc `failed`."
+              },
+              "response": [
+                {
+                  "name": "200 processing",
+                  "status": "OK",
+                  "code": 200,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"data\": {\n    \"status\": \"processing\",\n    \"step\": \"crawling\",\n    \"progress\": 30,\n    \"message\": \"Đang thu thập bình luận...\"\n  },\n  \"meta\": null\n}"
+                },
+                {
+                  "name": "200 done",
+                  "status": "OK",
+                  "code": 200,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"data\": {\n    \"status\": \"done\",\n    \"step\": \"done\",\n    \"progress\": 100,\n    \"message\": \"Phân tích hoàn tất!\"\n  },\n  \"meta\": null\n}"
+                }
+              ]
+            },
+            {
+              "name": "POST /api/products/analyze — Tạo & phân tích sản phẩm",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const json = pm.response.json();",
+                      "if (json.data && json.data.product_id) {",
+                      "  pm.collectionVariables.set('product_id', json.data.product_id);",
+                      "  console.log('product_id saved:', json.data.product_id);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Kem dưỡng ẩm Cetaphil Moisturising Cream\",\n  \"brand\": \"Cetaphil\",\n  \"category\": \"kem dưỡng\",\n  \"claimedBenefits\": [\"dưỡng ẩm\", \"sáng da\", \"chống lão hóa\", \"làm mềm da\"],\n  \"description\": \"Kem dưỡng ẩm đa năng cho da nhạy cảm\"\n}",
+                  "options": {"raw": {"language": "json"}}
+                },
+                "url": {
+                  "raw": "{{backend_url}}/api/products/analyze",
+                  "host": ["{{backend_url}}"],
+                  "path": ["api", "products", "analyze"]
+                },
+                "description": "Tạo sản phẩm mới và bắt đầu pipeline phân tích. Nếu sản phẩm đã tồn tại thì trả về ID cũ.\n\nTest script tự động lưu `product_id` vào collection variable."
+              },
+              "response": [
+                {
+                  "name": "201 Created",
+                  "status": "Created",
+                  "code": 201,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"data\": {\n    \"product_id\": \"665a1b2c3d4e5f6a7b8c9d0e\",\n    \"status\": \"pending\"\n  },\n  \"meta\": null\n}"
+                }
+              ]
+            },
+            {
+              "name": "GET /api/products/:id/reviews — Danh sách đánh giá",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{backend_url}}/api/products/{{product_id}}/reviews",
+                  "host": ["{{backend_url}}"],
+                  "path": ["api", "products", "{{product_id}}", "reviews"],
+                  "query": [
+                    {
+                      "key": "sentiment",
+                      "value": "positive",
+                      "description": "positive | negative | neutral",
+                      "disabled": true
+                    },
+                    {
+                      "key": "source",
+                      "value": "shopee",
+                      "description": "Lọc theo nguồn",
+                      "disabled": true
+                    },
+                    {
+                      "key": "benefit",
+                      "value": "dưỡng ẩm",
+                      "description": "Lọc theo công dụng liên quan",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Lấy danh sách review của sản phẩm với filter theo sentiment, nguồn, công dụng."
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "status": "OK",
+                  "code": 200,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"data\": [\n    {\n      \"_id\": \"665a1b2c3d4e5f6a7b8c9d1f\",\n      \"content\": \"Kem dưỡng ẩm tốt lắm, da mình căng mịn hẳn\",\n      \"source\": \"shopee\",\n      \"rating\": 5,\n      \"sentiment\": \"positive\",\n      \"keywords\": [\"dưỡng ẩm\", \"căng mịn\"],\n      \"relevantBenefits\": [\"dưỡng ẩm\"]\n    }\n  ],\n  \"meta\": { \"total\": 120, \"page\": 1, \"limit\": 20 }\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Demo LLM",
+          "item": [
+            {
+              "name": "POST /api/demo/classify — Phân loại bình luận (qua NestJS)",
+              "request": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"comments\": [\n    \"Dùng được 3 tuần thấy da mềm mịn hẳn, không còn bị khô căng nữa\",\n    \"Kem thấm nhanh, không bị nhờn, mùi thơm nhẹ rất dễ chịu\",\n    \"Da mình nhạy cảm mà dùng không bị kích ứng, rất an toàn\",\n    \"Sau 1 tháng dùng thấy da sáng hơn hẳn, bạn bè hỏi dùng gì vậy\",\n    \"Giá hơi cao so với dung tích nhưng chất lượng thì không có gì chê\",\n    \"Giao hàng nhanh, đóng gói cẩn thận, hàng đúng như mô tả\",\n    \"Dùng thấy không hợp với da mình, bị nổi mụn đầu trắng sau 2 ngày\",\n    \"Đã dùng nhiều lần rồi, lần này mua thêm vì hết hàng, rất ưng\",\n    \"Kem hơi đặc khó lấy ra, nhưng dưỡng ẩm tốt\",\n    \"Mua về thấy màu sắc và mùi khác lần trước, nghi hàng không chính hãng\"\n  ],\n  \"product_name\": \"Kem dưỡng ẩm Cetaphil Moisturising Cream\",\n  \"claimed_benefits\": [\"dưỡng ẩm\", \"sáng da\", \"chống lão hóa\", \"phục hồi da\", \"làm mềm da\"]\n}",
+                  "options": {"raw": {"language": "json"}}
+                },
+                "url": {
+                  "raw": "{{backend_url}}/api/demo/classify",
+                  "host": ["{{backend_url}}"],
+                  "path": ["api", "demo", "classify"]
+                },
+                "description": "Gửi batch bình luận qua NestJS → FastAPI → Qwen2.5.\n\nGiới hạn: tối đa 20 bình luận/lần.\nTimeout: 10 phút (inference CPU chậm).\n\nResponse envelope: `{ data: DemoClassifyResult, meta: null }`"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "status": "OK",
+                  "code": 200,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"data\": {\n    \"results\": [\n      {\n        \"index\": 0,\n        \"comment\": \"Dùng được 3 tuần thấy da mềm mịn hẳn, không còn bị khô căng nữa\",\n        \"relevant\": true,\n        \"sentiment\": \"positive\",\n        \"comment_type\": \"feature_review\",\n        \"scores\": [\n          {\n            \"feature\": \"dưỡng ẩm\",\n            \"sentiment\": \"positive\",\n            \"score\": 8,\n            \"evidence\": \"da mềm mịn hẳn, không còn bị khô căng\"\n          },\n          {\n            \"feature\": \"làm mềm da\",\n            \"sentiment\": \"positive\",\n            \"score\": 8,\n            \"evidence\": \"da mềm mịn hẳn\"\n          }\n        ]\n      },\n      {\n        \"index\": 5,\n        \"comment\": \"Giao hàng nhanh, đóng gói cẩn thận, hàng đúng như mô tả\",\n        \"relevant\": false,\n        \"sentiment\": \"positive\",\n        \"comment_type\": \"shipping\",\n        \"scores\": []\n      }\n    ],\n    \"model\": \"Qwen/Qwen2.5-3B-Instruct\",\n    \"processing_time\": 45.2\n  },\n  \"meta\": null\n}"
+                },
+                {
+                  "name": "503 Model chưa sẵn sàng",
+                  "status": "Service Unavailable",
+                  "code": 503,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"error\": \"SERVICE_UNAVAILABLE\",\n  \"message\": \"Model Qwen chưa sẵn sàng hoặc đang tải. Vui lòng thử lại sau.\",\n  \"statusCode\": 503\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LLM Service (FastAPI :8000)",
+      "item": [
+        {
+          "name": "Pipeline",
+          "item": [
+            {
+              "name": "POST /analyze — Bắt đầu phân tích sản phẩm",
+              "request": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_id\": \"665a1b2c3d4e5f6a7b8c9d0e\",\n  \"product_name\": \"Kem dưỡng ẩm Cetaphil Moisturising Cream\",\n  \"brand\": \"Cetaphil\",\n  \"claimed_benefits\": [\"dưỡng ẩm\", \"sáng da\", \"chống lão hóa\", \"làm mềm da\"]\n}",
+                  "options": {"raw": {"language": "json"}}
+                },
+                "url": {
+                  "raw": "{{llm_url}}/analyze",
+                  "host": ["{{llm_url}}"],
+                  "path": ["analyze"]
+                },
+                "description": "Khởi động pipeline: crawl → LLM → lưu MongoDB. Trả về 202 ngay lập tức, pipeline chạy background.\n\n⚠️ Endpoint này thường được gọi bởi NestJS, không phải client trực tiếp."
+              },
+              "response": [
+                {
+                  "name": "202 Accepted",
+                  "status": "Accepted",
+                  "code": 202,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"task_id\": \"665a1b2c3d4e5f6a7b8c9d0e\",\n  \"status\": \"started\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "GET /analyze/:product_id/status — Trạng thái pipeline",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{llm_url}}/analyze/{{product_id}}/status",
+                  "host": ["{{llm_url}}"],
+                  "path": ["analyze", "{{product_id}}", "status"]
+                },
+                "description": "Lấy trạng thái pipeline trực tiếp từ FastAPI (không qua NestJS)."
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "status": "OK",
+                  "code": 200,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"product_id\": \"665a1b2c3d4e5f6a7b8c9d0e\",\n  \"status\": \"processing\",\n  \"step\": \"analyzing\",\n  \"progress\": 51,\n  \"message\": \"Đang phân tích bằng AI...\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "POST /crawl/search — Crawl theo tên sản phẩm",
+              "request": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_name\": \"Cetaphil Moisturising Cream\",\n  \"brand\": \"Cetaphil\",\n  \"top_n\": 5,\n  \"claimed_benefits\": [\"dưỡng ẩm\", \"sáng da\"]\n}",
+                  "options": {"raw": {"language": "json"}}
+                },
+                "url": {
+                  "raw": "{{llm_url}}/crawl/search",
+                  "host": ["{{llm_url}}"],
+                  "path": ["crawl", "search"]
+                },
+                "description": "Crawl reviews từ Shopee bằng cách tìm kiếm theo tên. Chạy background, trả về 202 ngay."
+              },
+              "response": [
+                {
+                  "name": "202 Accepted",
+                  "status": "Accepted",
+                  "code": 202,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"task_id\": \"f47ac10b-58cc-4372-a567-0e02b2c3d479\",\n  \"status\": \"started\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "POST /crawl/link — Crawl theo URL sản phẩm",
+              "request": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_url\": \"https://shopee.vn/product/123456/789012\",\n  \"claimed_benefits\": [\"dưỡng ẩm\", \"sáng da\"]\n}",
+                  "options": {"raw": {"language": "json"}}
+                },
+                "url": {
+                  "raw": "{{llm_url}}/crawl/link",
+                  "host": ["{{llm_url}}"],
+                  "path": ["crawl", "link"]
+                },
+                "description": "Crawl reviews từ URL Shopee cụ thể. Chạy background, trả về 202 ngay."
+              },
+              "response": [
+                {
+                  "name": "202 Accepted",
+                  "status": "Accepted",
+                  "code": 202,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"task_id\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\n  \"status\": \"started\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Demo",
+          "item": [
+            {
+              "name": "POST /demo/classify — Phân loại bình luận (trực tiếp FastAPI)",
+              "request": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"comments\": [\n    \"Dùng được 3 tuần thấy da mềm mịn hẳn, không còn bị khô căng nữa\",\n    \"Kem thấm nhanh, không bị nhờn, mùi thơm nhẹ rất dễ chịu\",\n    \"Dùng thấy không hợp với da mình, bị nổi mụn đầu trắng sau 2 ngày\",\n    \"Giao hàng nhanh, đóng gói cẩn thận, hàng đúng như mô tả\"\n  ],\n  \"product_name\": \"Kem dưỡng ẩm Cetaphil Moisturising Cream\",\n  \"claimed_benefits\": [\"dưỡng ẩm\", \"sáng da\", \"chống lão hóa\", \"phục hồi da\", \"làm mềm da\"]\n}",
+                  "options": {"raw": {"language": "json"}}
+                },
+                "url": {
+                  "raw": "{{llm_url}}/demo/classify",
+                  "host": ["{{llm_url}}"],
+                  "path": ["demo", "classify"]
+                },
+                "description": "Gọi trực tiếp FastAPI không qua NestJS. Dùng để debug model output.\n\nGiới hạn: tối đa 20 bình luận.\nResponse KHÔNG có envelope wrapper (khác với qua NestJS)."
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "status": "OK",
+                  "code": 200,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"results\": [\n    {\n      \"index\": 0,\n      \"comment\": \"Dùng được 3 tuần thấy da mềm mịn hẳn, không còn bị khô căng nữa\",\n      \"relevant\": true,\n      \"sentiment\": \"positive\",\n      \"comment_type\": \"feature_review\",\n      \"scores\": [\n        {\n          \"feature\": \"dưỡng ẩm\",\n          \"sentiment\": \"positive\",\n          \"score\": 8,\n          \"evidence\": \"da mềm mịn hẳn, không còn bị khô căng\"\n        }\n      ]\n    },\n    {\n      \"index\": 3,\n      \"comment\": \"Giao hàng nhanh, đóng gói cẩn thận, hàng đúng như mô tả\",\n      \"relevant\": false,\n      \"sentiment\": \"positive\",\n      \"comment_type\": \"shipping\",\n      \"scores\": []\n    }\n  ],\n  \"model\": \"Qwen/Qwen2.5-3B-Instruct\",\n  \"processing_time\": 42.7\n}"
+                },
+                {
+                  "name": "400 Quá nhiều bình luận",
+                  "status": "Bad Request",
+                  "code": 400,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"detail\": \"Tối đa 20 bình luận mỗi lần\"\n}"
+                },
+                {
+                  "name": "503 Model chưa load",
+                  "status": "Service Unavailable",
+                  "code": 503,
+                  "header": [{"key": "Content-Type", "value": "application/json"}],
+                  "body": "{\n  \"detail\": \"Không thể tải model Qwen: ...\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Health",
+          "item": [
+            {
+              "name": "GET / — FastAPI root",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{llm_url}}/",
+                  "host": ["{{llm_url}}"],
+                  "path": [""]
+                },
+                "description": "Kiểm tra FastAPI đang chạy."
+              }
+            },
+            {
+              "name": "GET /docs — Swagger UI",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{llm_url}}/docs",
+                  "host": ["{{llm_url}}"],
+                  "path": ["docs"]
+                },
+                "description": "FastAPI auto-generated Swagger UI."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

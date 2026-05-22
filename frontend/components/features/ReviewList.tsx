@@ -134,9 +134,11 @@ export default function ReviewList({
           Chưa có đánh giá nào
         </div>
       ) : (
-        <div className="flex flex-col gap-sm">
+        <div className="bg-surface-1 rounded-xl border border-hairline divide-y divide-hairline overflow-hidden">
           {reviews.map((review) => (
-            <ReviewCard key={review._id} review={review} />
+            <div key={review._id} className="px-md hover:bg-surface-2 transition-colors">
+              <ReviewCard review={review} />
+            </div>
           ))}
         </div>
       )}

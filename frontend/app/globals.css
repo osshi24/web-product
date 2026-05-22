@@ -2,12 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @layer base {
+  /* ─── Light mode tokens (default) ────────────────────────────── */
   :root {
     --font-sans: 'Inter', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
+
+    /* Surfaces */
+    --canvas:    #ffffff;
+    --surface-1: #f7f8f8;
+    --surface-2: #f1f2f4;
+    --surface-3: #eaebee;
+    --hairline:  #e2e4e8;
+
+    /* Ink */
+    --ink:          #141517;
+    --ink-subtle:   #424555;
+    --ink-tertiary: #878a99;
+    --ink-muted:    #b8bbc8;
+
+    /* Semantic — RGB channels (supports Tailwind opacity modifiers) */
+    --primary:       94 106 210;
+    --primary-hover: 110 122 224;
+    --success:       39 166 68;
+    --danger:        244 63 94;
+
+    /* Scrollbar */
+    --scrollbar-track: #f1f2f4;
+    --scrollbar-thumb: #d1d3d8;
+  }
+
+  /* ─── Dark mode tokens ────────────────────────────────────────── */
+  html.dark {
+    --canvas:    #010102;
+    --surface-1: #0f1011;
+    --surface-2: #141516;
+    --surface-3: #1a1b1c;
+    --hairline:  #242527;
+
+    --ink:          #f7f8f8;
+    --ink-subtle:   #b4b6bc;
+    --ink-tertiary: #62666d;
+    --ink-muted:    #3d4045;
+
+    --primary:       94 106 210;
+    --primary-hover: 110 122 224;
+    --success:       39 166 68;
+    --danger:        244 63 94;
+
+    --scrollbar-track: #0f1011;
+    --scrollbar-thumb: #242527;
   }
 
   * {
@@ -20,14 +64,15 @@
   }
 
   body {
-    background-color: #010102;
-    color: #f7f8f8;
+    background-color: var(--canvas);
+    color: var(--ink);
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 20px;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
-  /* Typography scale */
+  /* ─── Typography scale ────────────────────────────────────────── */
   .text-display-xl {
     font-size: 80px;
     line-height: 88px;
@@ -102,16 +147,16 @@
     font-weight: 400;
   }
 
-  /* Scrollbar */
+  /* ─── Scrollbar ───────────────────────────────────────────────── */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #0f1011;
+    background: var(--scrollbar-track);
   }
   ::-webkit-scrollbar-thumb {
-    background: #242527;
+    background: var(--scrollbar-thumb);
     border-radius: 9999px;
   }
 }

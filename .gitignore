@@ -2,3 +2,6 @@ backend/node_modules/
 frontend/node_modules/
 backend/dist/
 frontend/.next/
+llm-service/.venv/
+llm-service/models/qwen2.5-1.5B-Instruct/
+llm-service/models/qwen2.5-3B-fine-tune/

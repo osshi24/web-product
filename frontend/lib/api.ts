@@ -125,3 +125,36 @@ export async function getProductStatus(
 ): Promise<SingleResponse<ProductStatus>> {
   return apiFetch(`/api/products/${id}/status`);
 }
+
+export interface FeatureScore {
+  feature: string;
+  sentiment: string;
+  score: number;
+  evidence?: string;
+}
+
+export interface DemoCommentResult {
+  index: number;
+  comment: string;
+  relevant: boolean;
+  sentiment: "positive" | "negative" | "neutral" | "mixed";
+  comment_type: string;
+  scores: FeatureScore[];
+}
+
+export interface DemoClassifyResult {
+  results: DemoCommentResult[];
+  model: string;
+  processing_time: number;
+}
+
+export async function classifyComments(params: {
+  comments: string[];
+  product_name?: string;
+  claimed_benefits?: string[];
+}): Promise<SingleResponse<DemoClassifyResult>> {
+  return apiFetch("/api/demo/classify", {
+    method: "POST",
+    body: JSON.stringify(params),
+  });
+}

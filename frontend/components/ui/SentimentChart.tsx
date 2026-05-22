@@ -12,6 +12,7 @@ interface SentimentChartProps {
   sentimentRatio: SentimentRatio;
   overallScore: number | null;
   totalReviews: number;
+  sourceStats?: Record<string, number>;
 }
 
 const COLORS = {
@@ -26,10 +27,18 @@ const LABELS: Record<string, string> = {
   neutral: 'Trung lập',
 };
 
+const SOURCE_LABEL: Record<string, string> = {
+  shopee: 'Shopee',
+  tiki: 'Tiki',
+  lazada: 'Lazada',
+  forum: 'Forum',
+};
+
 export default function SentimentChart({
   sentimentRatio,
   overallScore,
   totalReviews,
+  sourceStats,
 }: SentimentChartProps) {
   const data = [
     { name: 'positive', value: Math.round((sentimentRatio.positive ?? 0) * 100) },
@@ -122,6 +131,31 @@ export default function SentimentChart({
       <p className="text-caption text-ink-tertiary text-center">
         {totalReviews.toLocaleString('vi-VN')} đánh giá
       </p>
+
+      {sourceStats && Object.keys(sourceStats).length > 0 && (
+        <div className="border-t border-hairline pt-md flex flex-col gap-xs">
+          <p className="text-caption text-ink-tertiary text-center mb-xs">Nguồn đánh giá</p>
+          {Object.entries(sourceStats)
+            .sort(([, a], [, b]) => b - a)
+            .map(([source, count]) => {
+              const pct = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0;
+              return (
+                <div key={source} className="flex items-center gap-sm">
+                  <span className="text-caption text-ink-subtle w-14 shrink-0">
+                    {SOURCE_LABEL[source] ?? source}
+                  </span>
+                  <div className="flex-1 h-1 bg-surface-2 rounded-pill overflow-hidden">
+                    <div
+                      className="h-full bg-primary/50 rounded-pill transition-all duration-500"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="text-caption text-ink-tertiary w-8 text-right shrink-0">{count}</span>
+                </div>
+              );
+            })}
+        </div>
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import ThemeToggle from './ThemeToggle';
 
 export default function NavBar() {
   const router = useRouter();
@@ -43,11 +44,18 @@ export default function NavBar() {
             Sản phẩm
           </Link>
           <Link
+            href="/demo"
+            className="text-body text-ink-subtle hover:text-ink transition-colors"
+          >
+            Demo LLM
+          </Link>
+          <Link
             href="/analyze"
             className="text-body bg-primary text-ink px-md py-xs rounded-sm hover:bg-primary-hover transition-colors"
           >
             Phân tích
           </Link>
+          <ThemeToggle />
         </nav>
       </div>
     </header>

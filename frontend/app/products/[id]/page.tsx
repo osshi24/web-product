@@ -6,6 +6,7 @@ import SentimentChart from '@/components/ui/SentimentChart';
 import ProductAnalytics from '@/components/features/ProductAnalytics';
 import PipelineStatus from '@/components/features/PipelineStatus';
 import AnalyzeForm from '@/components/features/AnalyzeForm';
+import ProductImage from '@/components/ui/ProductImage';
 import Link from 'next/link';
 
 interface ProductPageProps {
@@ -62,44 +63,57 @@ export default async function ProductPage({ params }: ProductPageProps) {
   return (
     <div className="flex flex-col gap-xl max-w-5xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col gap-sm">
-        <div className="flex items-start justify-between gap-md flex-wrap">
-          <div className="flex flex-col gap-xs">
-            <div className="flex items-center gap-sm">
-              <Link
-                href="/products"
-                className="text-caption text-ink-tertiary hover:text-ink transition-colors"
-              >
-                Sản phẩm
-              </Link>
-              <span className="text-ink-tertiary text-caption">/</span>
-              <span className="text-caption text-ink-subtle">{product.name}</span>
-            </div>
-            <h1 className="text-display-sm text-ink">{product.name}</h1>
-            <p className="text-body-lg text-ink-subtle">{product.brand}</p>
-          </div>
-          <ScoreBadge score={product.overallScore} size="md" />
+      <div className="flex flex-col gap-md">
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-sm">
+          <Link
+            href="/products"
+            className="text-caption text-ink-tertiary hover:text-ink transition-colors"
+          >
+            Sản phẩm
+          </Link>
+          <span className="text-ink-tertiary text-caption">/</span>
+          <span className="text-caption text-ink-subtle truncate max-w-xs">{product.name}</span>
         </div>
 
-        {product.category && (
-          <div className="flex items-center gap-sm flex-wrap">
-            <span className="text-eyebrow bg-surface-2 text-ink-tertiary px-sm py-xs rounded-sm uppercase">
-              {product.category}
-            </span>
-            {product.claimedBenefits.length > 0 && (
-              <div className="flex flex-wrap gap-xs">
-                {product.claimedBenefits.map((benefit) => (
-                  <span
-                    key={benefit}
-                    className="text-body-sm bg-surface-1 border border-hairline text-ink-subtle px-sm py-xs rounded-sm"
-                  >
-                    {benefit}
-                  </span>
-                ))}
+        {/* Image + info row */}
+        <div className="flex gap-lg items-start">
+          {/* Product image */}
+          <div className="relative w-48 h-48 shrink-0 rounded-lg border border-hairline bg-surface-1 overflow-hidden">
+            <ProductImage src={product.imageUrl ?? ''} alt={product.name} />
+          </div>
+
+          {/* Info */}
+          <div className="flex flex-col gap-sm min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-md flex-wrap">
+              <div className="flex flex-col gap-xs min-w-0">
+                <h1 className="text-display-sm text-ink">{product.name}</h1>
+                <p className="text-body-lg text-ink-subtle">{product.brand}</p>
+              </div>
+              <ScoreBadge score={product.overallScore} size="md" />
+            </div>
+
+            {product.category && (
+              <div className="flex items-center gap-sm flex-wrap">
+                <span className="text-eyebrow bg-surface-2 text-ink-tertiary px-sm py-xs rounded-sm uppercase">
+                  {product.category}
+                </span>
+                {product.claimedBenefits.length > 0 && (
+                  <div className="flex flex-wrap gap-xs">
+                    {product.claimedBenefits.map((benefit) => (
+                      <span
+                        key={benefit}
+                        className="text-body-sm bg-surface-1 border border-hairline text-ink-subtle px-sm py-xs rounded-sm"
+                      >
+                        {benefit}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Pipeline status when not done */}
@@ -118,6 +132,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               sentimentRatio={product.sentimentRatio}
               overallScore={product.overallScore}
               totalReviews={product.totalReviews}
+              sourceStats={product.sourceStats}
             />
           )}
 
